@@ -1,0 +1,69 @@
+rest:
+  - resource: "https://api.nilu.no/uv/forecast/{lat}/{lon}"
+    scan_interval: 3600
+    sensor:
+      - name: "UV-wo-snow-sun"
+        value_template: "{{ value_json['forecasts'][0]['today'][2]['index'] }}"
+        unique_id: "d263c24a-1d16-4f0a-9e88-9074d09f8459"
+        unit_of_measurement: "uvi"
+      - name: "UV-wo-snow-cloudy"
+        value_template: "{{ value_json['forecasts'][0]['today'][0]['index'] }}"
+        unique_id: "74a14f5e-1247-4b9d-99cc-648e2210a480"
+        unit_of_measurement: "uvi"
+      - name: "UV-wo-snow-rainfall"
+        value_template: "{{ value_json['forecasts'][0]['today'][1]['index'] }}"
+        unique_id: "b2acc69b-ffd1-4b96-9726-a4c4309c853a"
+        unit_of_measurement: "uvi"
+      - name: "UV-with-newsnow-sun"
+        value_template: "{{ value_json['forecasts'][0]['today'][5]['index'] }}"
+        unique_id: "251c7ceb-390b-4f68- a95f-ffce9808256a"
+        unit_of_measurement: "uvi"
+      - name: "UV-with-newsnow-cloudy"
+        value_template: "{{ value_json['forecasts'][0]['today'][3]['index'] }}"
+        unique_id: "251c7ceb-390b-4f68-a95f-ffce9808256a"
+        unit_of_measurement: "uvi"
+      - name: "UV-with-newsnow-rainfall"
+        value_template: "{{ value_json['forecasts'][0]['today'][4]['index'] }}"
+        unique_id: "d052b76b-e8a9-4028-b6a6-f4cd16fc8dfc"
+        unit_of_measurement: "uvi"
+
+# https://community.home-assistant.io/t/min-renovasjon/115406/13?utm_source=helgejohnsen.no&utm_medium=link
+  - resource: "https://norkartrenovasjon.azurewebsites.net/proxyserver.ashx?server=https://komteksky.norkart.no/MinRenovasjon.Api/api/tommekalender/?kommunenr=<int>&gatenavn=<gate>&gatekode=<int>&husnr=<husnr>"
+    scan_interval: 43200
+    headers:
+      Content-Type: undefined
+      Kommunenr: <int>
+      RenovasjonAppKey: <appkey>
+    sensor:
+      - name: "Restavfall"
+        unique_id: "561a3291-18f9-44f5-af58-29df63707cdb"
+        value_template: >
+          {% for entry in value_json %}
+            {% if entry.FraksjonId == 1 %}
+              {{ as_timestamp(entry.Tommedatoer[0]) | timestamp_custom("%Y-%m-%d") }}
+            {% endif %}
+          {% endfor %}
+      - name: "Papp og papir"
+        unique_id: "abd39bfc-4232-4472-b240-270d22094659"
+        value_template: >
+          {% for entry in value_json %}
+            {% if entry.FraksjonId == 2 %}
+              {{ as_timestamp(entry.Tommedatoer[0]) | timestamp_custom("%Y-%m-%d") }}
+            {% endif %}
+          {% endfor %}
+      - name: "Matavfall"
+        unique_id: "9101166f2-93d1-4671-92a7-61daec6b93f2"
+        value_template: >
+          {% for entry in value_json %}
+            {% if entry.FraksjonId == 17 %}
+              {{ as_timestamp(entry.Tommedatoer[0]) | timestamp_custom("%Y-%m-%d") }}
+            {% endif %}
+          {% endfor %} 
+      - name: "Glass og metall"
+        unique_id: "26b259870-b094-489c-bc1f-02989b296dda"
+        value_template: >
+          {% for entry in value_json %}
+            {% if entry.FraksjonId == 4 %}
+              {{ as_timestamp(entry.Tommedatoer[0]) | timestamp_custom("%Y-%m-%d") }}
+            {% endif %}
+          {% endfor %}                                
